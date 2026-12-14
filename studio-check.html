@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Worksheet checks</title><pre></pre><iframe title="Worksheet" width="1100" height="900" src="index.html?check"></iframe><script>
+document.querySelector('iframe').onload=function(){
+ const doc=this.contentDocument,$=s=>doc.querySelector(s),click=s=>$(s).click(),action=a=>click(`[data-do="${a}"]`),log=msg=>{console.log(msg);document.querySelector('pre').textContent+=msg+'\n'}
+ let total=0,failed=0
+ const check=(name,ok)=>{total++;if(!ok){failed++;log('FAIL '+name)}}
+ check('plot',$('#marker'));click('[data-do="toggle"]');check('hide line',$('#marker').querySelectorAll('circle').length===2);action('undo');check('undo',$('#marker').querySelectorAll('circle').length===3);action('redo');check('redo',$('#marker').querySelectorAll('circle').length===2)
+ action('examples');click('[data-do="load"][data-i="2"]');check('load',$('#title').textContent==='Break-even point');click('#solve button');check('solve',$('#answer').textContent.includes('83.333'));action('apply');check('apply',$('#marker').textContent.includes('83.333'))
+ action('new');$('#edit input').value='Testing';click('#edit .primary');check('blank',!$('.expression'));action('input');$('#edit [name=label]').value='Rate';click('#edit .primary');check('new input',$('.row'))
+ action('line');$('#edit [name=label]').value='Total';click('[data-token="a"]');click('[data-token="x"]');check('preview',$('#preview').textContent.endsWith('5'));click('#edit .primary');check('save',$('output').textContent==='5.00');const slider=$('[data-slider]');slider.value=3;for(const event of ['input','change'])slider.dispatchEvent(new Event(event,{bubbles:true}));check('slider',$('output').textContent==='15.00')
+ click('.row button');$('#edit [name=id]').value='b';click('#edit .primary');check('rename',$('.expression small').textContent.includes('b')&&$('output').textContent==='15.00');click('.row button');click('#remove');check('protected dependency',$('#error').textContent.length);action('close');click('.expression');$('#edit textarea').value='y+1';click('#edit .primary');check('cycle',$('#error').textContent.includes('Circular'));action('close');action('share');check('share',$('#edit input').value.includes('#w='));action('close');action('expand');check('expand',$('.expanded'));action('expand');action('axis');$('#edit [name=max]').value=20;click('#edit .primary');check('range',$('.grid').textContent.includes('20'));log(`WORKSHEET ${total-failed}/${total}`)
+}
+</script></html>

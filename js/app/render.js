@@ -50,7 +50,7 @@ window.M = window.M || {};
   R.top = () => {
     const el = document.getElementById('topbar'); if (!el) return;
     const m = S.model;
-    const html = `<a class="brand" href="./" aria-label="Meridian Studio">${R.I.mark}<span class="brand-name">Meridian</span></a>
+    const html = `<a class="brand" href="./" title="Return to Equations" aria-label="Meridian Studio · Equations">${R.I.mark}<span class="brand-name">Equations</span></a>
       <div class="title-wrap">
         <input class="title-in" data-in="name" data-fk="name" value="${esc(m.name)}" aria-label="Ranking name" spellcheck="false">
         <input class="question-in" data-in="question" data-fk="question" value="${esc(m.question)}" placeholder="What are you deciding?" aria-label="The question" spellcheck="false">
