@@ -1,4 +1,16 @@
-# Meridian Studio — v4
+# Meridian Studio — Equations & Rankings
+
+Static workspace based on [datakid/Meridian-Studio](https://github.com/datakid/Meridian-Studio). This project imports the app and browser suites, not the repository history, archived demos or preview helpers. No public deployment has been made here.
+
+## Worksheets
+
+- `index.html` opens Wave interference or the last worksheet. Use New to start blank. Edit an input to set its symbol, value and bounds. Add equations in any order. Use the symbol buttons or type `2x`, `sin(π/2)` or `if(x > 3, 2x, x)`. Click the plot to pin the evaluation point. Legend entries toggle curves.
+- `js/core/studio.js` builds a dependency graph over the shared Meridian parser and evaluator. Limit: 48 inputs and equations combined, 512 characters per expression. Results are numeric; a domain error leaves a gap. Graphs sample 401 points and can miss sharp transitions.
+- Solver holds all but one variable fixed, samples the selected range, refines sign changes by bisection and local candidates by interval reduction. This is numerical, not symbolic or exhaustive. It can miss narrow extrema and returns one solution, not all roots. Apply commits the result.
+- `meridian.equations.v1` in browser localStorage holds `{title,axis,inputs,lines}`. Variables carry `{id,label,min,max,value}`; lines carry `{id,label,expr,hidden?}`. Undo history is in memory. `#w=` links contain the worksheet itself, not a secret or synchronized copy. Editing a shared worksheet saves it as the current local worksheet. Ranking storage remains separate.
+- `tests.html` runs 613 engine checks, `studio-check.html` drives 18 worksheet interactions, `ui-check.html` runs 98 ranking interface checks with storage isolated. Future work: adaptive plotting, multiple root enumeration and a persistent worksheet library.
+
+## Rankings — v4.5.3
 
 **Rank anything, and know why.** You build your own ranking: list your options, pick what matters, say how much and which way is better, and add must-haves and formulas if you need them. Every score breaks down into the points behind it, and a plain-language "Can I trust this?" panel says where the ranking is fragile.
 
@@ -133,13 +145,12 @@ Checked in a real browser at 1440, 1024 and 390 px on all eleven examples, tab b
 ## Entry points
 | Path | Purpose |
 |---|---|
-| `index.html` | The app. A first visit shows the example picker |
+| `ranking.html` | Rankings. A first visit shows the example picker. Original index links below redirect here. |
 | `index.html#m=<base64url JSON>` | Opens a shared ranking |
 | `index.html#ex=<id>` | Opens an example (`laptop, flat, job, rice, supplier, shift, pharmacy, feed, venue, cafe, care`); add `&view=ranking` to open on the ranking, or `&tour` to start its guided tour |
-| `tests.html` | 565 engine tests (v4.5.3: chart data equals the engine's points, ticks, pinned values, yes/no and text bars) (v4.5.2: exported code checked against the engine on blanks, flat ranges and divide-by-zero, the written total, printing, compare, fit and the Excel remainder) (v4.5: what-ifs from ± on values, the Excel workbook checked against the engine, S-curve / pass-or-fail / own-formula curves and the weakest-link method matching the written equations and exported code) (v4.4: Plan by hour past 4,096 matches exhaustive at the peak) (v4.3: plan by hour with new options, change-by-hour = brute force) (v4.2 adds finder progress, change-by-hour, curve fitting, version compare): parser, friendly errors, units, every example, exported JS = engine, queue functions, situations |
+| `tests.html` | 565 original engine tests plus 48 worksheet tests (v4.5.3: chart data equals the engine's points, ticks, pinned values, yes/no and text bars) (v4.5.2: exported code checked against the engine on blanks, flat ranges and divide-by-zero, the written total, printing, compare, fit and the Excel remainder) (v4.5: what-ifs from ± on values, the Excel workbook checked against the engine, S-curve / pass-or-fail / own-formula curves and the weakest-link method matching the written equations and exported code) (v4.4: Plan by hour past 4,096 matches exhaustive at the peak) (v4.3: plan by hour with new options, change-by-hour = brute force) (v4.2 adds finder progress, change-by-hour, curve fitting, version compare): parser, friendly errors, units, every example, exported JS = engine, queue functions, situations |
 | `ui-check.html` | 98 checks (v4.5.3: charts on every points card, numbered dots and key, option highlight, selected ranking row, options table width) (v4.5.2: Find after edits, criteria that are switched off, Stop, deleting options and settings, choices kept when options are replaced) (v4.2: progress bar, the finder really running in the worker, change-by-hour, pin + compare) driving the real app (results go to the console), including drag speed on the pharmacy |
-| `preview-equations.html` | Opens the job example on the Equations tab with numbers on (set `data-ex`, `data-fmt` = math/sym/text/tex, `data-nums` on `<html>`) |
-| `preview-ranking.html` | Opens an example without the start screen, for layout checks (set `data-ex` / `data-view` on `<html>`) |
+| `studio-check.html` | Runs the worksheet interface checks without writing worksheet storage |
 
 ## Files
 ```

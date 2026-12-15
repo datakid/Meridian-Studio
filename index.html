@@ -1,57 +1,25 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Meridian Studio · rank anything, and know why</title>
-  <meta name="description" content="Build your own ranking: pick what matters, set how much, add must-haves and formulas. Every score explains itself.">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#faf8fc">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="css/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian Studio · Equations</title>
+<script>if(/^#(m|ex)=/.test(location.hash))location.replace('ranking.html'+location.hash)</script>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,450;1,9..144,450&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/studio.css">
 </head>
-<body data-pane="build">
-  <a class="skip" href="#results">Skip to the ranking</a>
-  <header class="topbar" id="topbar"></header>
-  <nav class="pane-switch" aria-label="View">
-    <button data-act="pane" data-v="build" aria-pressed="true">Build</button>
-    <button data-act="pane" data-v="results" aria-pressed="false">Ranking</button>
-  </nav>
-  <main class="layout" id="main">
-    <section class="setup" id="setup" aria-label="Build the ranking"></section>
-    <aside class="results" id="results" aria-label="Ranking"></aside>
-  </main>
-  <aside class="coach" id="coach" aria-live="polite" hidden></aside>
-  <div id="modal-root"></div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <input type="file" id="import-file" accept=".json,.csv,.tsv,.txt,application/json,text/csv" hidden>
-  <script src="js/core/util.js"></script>
-  <script src="js/core/formula.js"></script>
-  <script src="js/core/model.js"></script>
-  <script src="js/core/engine.js"></script>
-  <script src="js/core/uncertainty.js"></script>
-  <script src="js/core/insights.js"></script>
-  <script src="js/core/export.js"></script>
-  <script src="js/core/xlsx.js"></script>
-  <script src="js/core/plan.js"></script>
-  <script src="js/core/equations.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
-  <script src="js/examples.js"></script>
-  <script src="js/examples-ops.js"></script>
-  <script src="js/app/store.js"></script>
-  <script src="js/app/render.js"></script>
-  <script src="js/app/setup.js"></script>
-  <script src="js/app/results.js"></script>
-  <script src="js/app/modals.js"></script>
-  <script src="js/app/guide.js"></script>
-  <script src="js/app/events.js"></script>
-  <script src="js/app/runner.js"></script>
-  <script src="js/app/tools.js"></script>
-  <script src="js/app/equations.js"></script>
-  <script src="js/app/dropdown.js"></script>
-  <script src="js/app/main.js"></script>
-</body>
-</html>
+<body>
+<header><nav><a href="./" class="logo"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" fill="#eee9ff" stroke="#a699dd"/><g transform="rotate(26 17 17)"><ellipse cx="17" cy="17" rx="8" ry="15" fill="none" stroke="#9b88db"/><path fill="#7152bc" d="M17 0L21 17H13Z"/><path fill="#ac94eb" d="M17 34L13 17H21Z"/><circle cx="17" cy="17" r="2" fill="white"/></g></svg>Meridian <em>Studio</em></a><div class="switch"><a aria-current="page" href="./" data-icon="wave">Equations</a><a href="ranking.html" data-icon="rank">Rankings</a></div><div class="tools"><button data-do="examples" data-icon="book">Examples</button><button class="primary" data-do="new" data-icon="plus">New</button></div></nav></header>
+<main>
+<div class="headline"><button id="title" data-do="title"></button><div class="tools"><button id="undo" data-do="undo" data-icon="undo" title="Undo"></button><button id="redo" data-do="redo" data-icon="redo" title="Redo"></button><i></i><button data-do="share" class="border" data-icon="share">Share</button></div></div>
+<div class="layout">
+<section id="inputs"><h2 data-icon="sliders">Inputs<button data-do="input" data-icon="plus">Add</button></h2><div id="parameters"></div></section>
+<section id="lines"><h2 data-icon="fx">Equations<button data-do="line" data-icon="plus">Add</button></h2><div id="expressions"></div></section>
+<section id="plot"><h2 data-icon="plot">Live plot<span class="live"></span><button data-do="axis" data-icon="settings" title="Plot range"></button><button data-do="expand" data-icon="expand" title="Expand plot"></button></h2><div id="chart"></div><div id="legend"></div></section>
+<section id="solver"><h2 data-icon="target">Solver<button title="Solver help" data-do="help" data-icon="info"></button></h2><form id="solve"></form><div id="answer" role="status"></div></section>
+</div>
+</main>
+<dialog><div id="modal"></div></dialog><div id="status" role="status"></div>
+<script src="js/core/util.js"></script><script src="js/core/formula.js"></script><script src="js/core/studio.js"></script><script src="js/studio-examples.js"></script><script src="js/studio.js"></script>
+</body></html>

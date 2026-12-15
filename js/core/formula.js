@@ -28,7 +28,8 @@ window.M = window.M || {};
     pow: { n: [2, 2], line: 'pow(x, p)', help: 'x to the power p' },
     clamp: { n: [3, 3], line: 'clamp(x, low, high)', help: 'Keep x between two limits' }
   };
-  const WORD_OPS = { and: '&&', or: '||', not: '!' };
+  for (const fn of ['sin','cos','tan','asin','acos','atan','cbrt','sign','expm1','log1p']) FN[fn] = { n:[1,1], line:fn+'(x)', help:({cbrt:'Cube root', sign:'Sign of x', expm1:'exp(x) − 1', log1p:'ln(1 + x)'})[fn] || 'Trigonometry · radians' };
+  const WORD_OPS = Object.assign(Object.create(null), { and: '&&', or: '||', not: '!' });
   const CONST = { true: 1, false: 0, yes: 1, no: 0 };
   const SYM = { '≤': '<=', '≥': '>=', '≠': '!=', '<>': '!=', '=': '==', '×': '*', '÷': '/', '−': '-' };
 
@@ -61,7 +62,7 @@ window.M = window.M || {};
       if (w) {
         const lw = w[0].toLowerCase();
         if (WORD_OPS[lw]) out.push({ k: 'op', v: WORD_OPS[lw], pos: i, len: w[0].length });
-        else if (lw in CONST) out.push({ k: 'num', v: CONST[lw], pos: i, len: w[0].length, word: lw });
+        else if (Object.hasOwn(CONST,lw)) out.push({ k: 'num', v: CONST[lw], pos: i, len: w[0].length, word: lw });
         else out.push({ k: 'id', v: w[0], pos: i, len: w[0].length });
         i += w[0].length; continue;
       }
@@ -74,10 +75,16 @@ window.M = window.M || {};
     return out;
   }
 
-  function parse(src) {
+  function parse(src, symbols) {
     if (!String(src ?? '').trim()) return { error: { msg: 'The formula is empty', pos: 0, len: 0 } };
     let T, p = 0;
     try { T = tokenize(src); } catch (e) { return { error: { msg: e.message, pos: e.pos, len: e.len } }; }
+    if (symbols instanceof Map) T = T.flatMap((t,i,list) => {
+      const a=list[i-1];
+      if(!a || (t.k!=='id' && t.v!=='(' && t.k!=='num'))return [t];
+      const times=(a.k==='num' && t.k!=='num') || (a.k==='op' && a.v===')') || (a.k==='id' && symbols.has(a.v.toLowerCase()) && !(t.v==='(' && Object.hasOwn(FN,a.v.toLowerCase())));
+      return times ? [{k:'op',v:'*',pos:t.pos,len:0},t] : [t];
+    });
     const peek = () => T[p], next = () => T[p++];
     const isOp = v => T[p].k === 'op' && T[p].v === v;
     const expect = (v, msg) => { if (!isOp(v)) throw new FErr(msg, T[p].pos, T[p].len || 1); return next(); };
@@ -145,7 +152,7 @@ window.M = window.M || {};
         n.ref = id; refs.add(id); return;
       }
       if (n.t === 'call') {
-        const f = FN[n.fn];
+        const f = Object.hasOwn(FN,n.fn) && FN[n.fn];
         if (!f) { const sug = U.closest(n.fn, Object.keys(FN)); fail(`There is no function called ${n.raw}.` + (sug ? ` Did you mean ${sug}?` : ''), n); return; }
         if (n.args.length < f.n[0] || n.args.length > f.n[1]) {
           const want = f.n[0] === f.n[1] ? `${f.n[0]} value${f.n[0] > 1 ? 's' : ''}` : f.n[1] > 9 ? `at least ${f.n[0]} value` : `${f.n[0]} or ${f.n[1]} values`;
@@ -161,7 +168,7 @@ window.M = window.M || {};
 
   class RErr extends Error { constructor(msg, kind) { super(msg); this.kind = kind; } }
   const Q = {
-    erlangc(l, m, c) { c = Math.max(1, Math.floor(c)); if (!(l > 0)) return 0; if (!(m > 0)) return 1; const a = l / m, p = a / c; if (p >= 1) return 1; let B = 1; for (let k = 1; k <= c; k++) B = a * B / (k + a * B); return B / (1 - p * (1 - B)); },
+    erlangc(l, m, c) { c = Math.max(1, Math.floor(c)); if (!(l > 0)) return 0; if (!(m > 0)) return 1; const a = l / m, p = a / c; if (p >= 1) return 1; if (c > 100000) throw new RErr('Too many servers', 'math'); let B = 1; for (let k = 1; k <= c; k++) B = a * B / (k + a * B); return B / (1 - p * (1 - B)); },
     wait(l, m, c) { c = Math.max(1, Math.floor(c)); if (!(l > 0)) return 0; if (!(m > 0) || l >= c * m) return Infinity; return Q.erlangc(l, m, c) / (c * m - l); },
     within(l, m, c, t) { c = Math.max(1, Math.floor(c)); if (!(l > 0)) return 1; if (!(m > 0) || l >= c * m) return 0; return 1 - Q.erlangc(l, m, c) * Math.exp(-(c * m - l) * t); },
     runway(h, g) { if (!(h > 1)) return 0; if (!(g > 0)) return 999; return Math.min(999, Math.log(h) / Math.log(1 + g)); },
@@ -194,6 +201,7 @@ window.M = window.M || {};
           }
           const a = n.args.map(x => num(ev(x), x));
           switch (n.fn) {
+            case 'sin': case 'cos': case 'tan': case 'asin': case 'acos': case 'atan': case 'cbrt': case 'sign': case 'expm1': case 'log1p': return Math[n.fn](a[0]);
             case 'min': return Math.min(...a);
             case 'max': return Math.max(...a);
             case 'sum': return a.reduce((x, y) => x + y, 0);
@@ -278,6 +286,7 @@ window.M = window.M || {};
         case 'call':
           if (n.fn === 'if') return `(${go(n.args[0])} ? ${go(n.args[1])} : ${go(n.args[2])})`;
           if (n.fn === 'pick') return `F.pick(${go(n.args[0])}, [${n.args.slice(1).map(go).join(', ')}])`;
+          if (['sin','cos','tan','asin','acos','atan','cbrt','sign','expm1','log1p'].includes(n.fn)) return `Math.${n.fn}(${go(n.args[0])})`;
           return `F.${n.fn}(${n.args.map(go).join(', ')})`;
         case 'bin':
           if (n.op === '==' || n.op === '!=') return `(${n.op === '!=' ? '!' : ''}F.eq(${go(n.a)}, ${go(n.b)}) ? 1 : 0)`;
