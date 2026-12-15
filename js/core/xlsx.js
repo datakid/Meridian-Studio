@@ -27,6 +27,10 @@ window.M = window.M || {};
       case 'log10': return `LOG10(${a[0]})`;
       case 'log2': return `LOG(${a[0]},2)`;
       case 'exp': return `EXP(${a[0]})`;
+      case 'sin': case 'cos': case 'tan': case 'asin': case 'acos': case 'atan': case 'sign': return `${fn.toUpperCase()}(${a[0]})`;
+      case 'cbrt': return `(SIGN(${a[0]})*POWER(ABS(${a[0]}),1/3))`;
+      case 'expm1': return `(EXP(${a[0]})-1)`;
+      case 'log1p': return `LN(1+${a[0]})`;
       case 'pow': return `POWER(${a[0]},${a[1]})`;
       case 'clamp': return `MIN(${a[2]},MAX(${a[1]},${a[0]}))`;
       case 'pick': {

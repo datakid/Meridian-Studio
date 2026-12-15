@@ -21,7 +21,7 @@ window.M = window.M || {};
     menu.className = 'dd-menu';
     menu.setAttribute('role', 'listbox');
     menu.innerHTML = opts.map((o, i) => `<div class="dd-opt${i === sel.selectedIndex ? ' sel' : ''}" role="option" aria-selected="${i === sel.selectedIndex}" data-i="${i}">${esc(o.textContent)}</div>`).join('');
-    document.body.appendChild(menu);
+    (btn.closest('dialog') || document.body).appendChild(menu);
     const r = btn.getBoundingClientRect();
     menu.style.minWidth = r.width + 'px';
     const mh = menu.offsetHeight, below = innerHeight - r.bottom;

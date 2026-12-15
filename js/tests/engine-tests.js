@@ -340,6 +340,7 @@
     });
     ok('workbook: the Excel tab describes the sheets', /Scores:/.test(M.xlsx.describe(M.examples.get('laptop'), M.engine.compute(M.examples.get('laptop')))));
     ok('workbook: queue functions become Excel formulas', (() => { const a = M.formula.parse('wait(a, b, c)').ast; const f = M.xlsx.fx(a, id => id.toUpperCase()); return /POISSON/.test(f) && !/wait/.test(f); })());
+    ok('workbook: trig, root and sign functions become Excel formulas', (() => { const f = n => M.xlsx.fx(M.formula.parse(n).ast, id => id.toUpperCase()); return f('sin(a)') === 'SIN(A)' && f('atan(a)') === 'ATAN(A)' && f('sign(a)') === 'SIGN(A)' && f('cbrt(a)') === '(SIGN(A)*POWER(ABS(A),1/3))' && f('expm1(a)') === '(EXP(A)-1)' && f('log1p(a)') === 'LN(1+A)'; })());
     ok('workbook: pick becomes nested IFs', (() => { const f = M.xlsx.fx(M.formula.parse('pick(a, "x", 1, "y", 2, 0)').ast, id => 'A1'); return f === 'IF(A1="x",1,IF(A1="y",2,0))'; })());
   }
 
