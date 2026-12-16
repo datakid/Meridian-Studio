@@ -6,8 +6,18 @@
 <title>Meridian Studio · Equations</title>
 <script>if(/^#(m|ex)=/.test(location.hash))location.replace('ranking.html'+location.hash)</script>
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,450;1,9..144,450&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,450;1,9..144,450&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=fallback">
 <link rel="stylesheet" href="css/studio.css">
+<script defer blocking="render" src="js/core/util.js"></script>
+<script defer blocking="render" src="js/core/formula.js"></script>
+<script defer blocking="render" src="js/core/studio.js"></script>
+<script defer blocking="render" src="js/studio-examples.js"></script>
+<script defer blocking="render" src="js/studio.js"></script>
+<script defer blocking="render" src="js/app/dropdown.js"></script>
+<script type="speculationrules">{"prerender":[{"urls":["ranking.html"],"eagerness":"moderate"}],"prefetch":[{"urls":["ranking.html"],"eagerness":"immediate"}]}</script>
+<script>addEventListener("load",()=>{const go=()=>{const s=document.createElement("script");s.type="speculationrules";s.textContent='{"prerender":[{"urls":["ranking.html"],"eagerness":"immediate"}]}';document.head.append(s)};window.requestIdleCallback?requestIdleCallback(go,{timeout:4000}):setTimeout(go,1500)})</script>
 </head>
 <body>
 <header><nav><a href="./" class="logo"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" fill="#eee9ff" stroke="#a699dd"/><g transform="rotate(26 17 17)"><ellipse cx="17" cy="17" rx="8" ry="15" fill="none" stroke="#9b88db"/><path fill="#7152bc" d="M17 0L21 17H13Z"/><path fill="#ac94eb" d="M17 34L13 17H21Z"/><circle cx="17" cy="17" r="2" fill="white"/></g></svg>Meridian <em>Studio</em></a><div class="switch"><a aria-current="page" href="./" data-icon="wave">Equations</a><a href="ranking.html" data-icon="rank">Rankings</a></div><div class="tools"><button data-do="examples" data-icon="book">Examples</button><button class="primary" data-do="new" data-icon="plus">New</button></div></nav></header>
@@ -21,5 +31,5 @@
 </div>
 </main>
 <dialog><div id="modal"></div></dialog><div id="status" role="status"></div>
-<script src="js/core/util.js"></script><script src="js/core/formula.js"></script><script src="js/core/studio.js"></script><script src="js/studio-examples.js"></script><script src="js/studio.js"></script><script src="js/app/dropdown.js"></script>
+
 </body></html>

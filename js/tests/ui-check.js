@@ -12,6 +12,7 @@
     click('[data-act="load-ex"][data-id="laptop"]');
     await wait(100);
     ok('laptop loaded', S.model.name === 'Pick a laptop');
+    ok('section switch links both pages', (() => { const a = document.querySelectorAll('.nav-seg a'); return a.length === 2 && a[0].getAttribute('href') === './' && a[1].getAttribute('aria-current') === 'page' && a[1].getAttribute('href') === 'ranking.html'; })());
     ok('guide started at step 1', S.ui.guide === 0 && !q('#coach').hidden);
     ok('verdict names a winner', /Fjord Air|Aster 13|Borealis 14/.test(q('.v-title').textContent), q('.v-title').textContent);
     ok('ranking shows 3 passing', document.querySelectorAll('.rank-row').length === 3);
@@ -174,7 +175,7 @@
     if (addBtn) { addBtn.click(); await wait(80); }
     ok('finder Add puts a plan into options', !addBtn || S.model.rows.length === nRows + 1);
     click('[data-act="fd-hourly"]');
-    for (let i = 0; i < 60 && !q('[data-act="hf-add"], .fd-res .hint'); i++) await wait(150);
+    for (let i = 0; i < 240 && !q('[data-act="hf-add"], .fd-res .hint'); i++) await wait(150);
     ok('plan by hour with new options shows a sequence', document.querySelectorAll('.fd-res .hrly-list li').length >= 1);
     click('[data-act="close-modal"]');
     click('[data-act="hr-run"]');

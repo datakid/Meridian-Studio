@@ -81,6 +81,12 @@ b,strong{font-weight:600}
 .seg{display:inline-flex;padding:3px;background:var(--sunken);border-radius:var(--rp);gap:2px;flex-wrap:wrap}
 .seg button{height:28px;padding:0 12px;border-radius:var(--rp);font-size:var(--fs-sm);font-weight:500;color:var(--ink-2);transition:background var(--t-fast),color var(--t-fast),box-shadow var(--t-fast)}
 .seg button:hover{color:var(--ink)}
+.nav-seg{flex:none;flex-wrap:nowrap}
+.nav-seg a{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:var(--rp);font-size:var(--fs-sm);font-weight:500;color:var(--ink-2);text-decoration:none;transition:background var(--t-fast),color var(--t-fast),box-shadow var(--t-fast)}
+.nav-seg a:hover{color:var(--ink)}
+.nav-seg a[aria-current="page"]{background:var(--surface);color:var(--brand-ink);font-weight:600;box-shadow:0 1px 2px oklch(35% .05 300/.08),0 0 0 1px var(--line)}
+.nav-seg svg{flex:none}
+@media (max-width:560px){.nav-seg{display:none}}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--brand-ink);font-weight:600;box-shadow:0 1px 2px oklch(35% .05 300/.08),0 0 0 1px var(--line)}
 
 .switch{position:relative;width:32px;height:18px;border-radius:var(--rp);background:var(--line-2);flex:none;transition:background var(--t-fast)}
@@ -785,3 +791,4 @@ select.sel:hover,.plain-sel:hover{border-color:var(--brand-mid)}
 .dd-opt.hot{background:var(--brand-softer)}
 .dd-opt.sel{color:var(--brand-ink);font-weight:700}
 .dd-opt.sel::after{content:"\2713";margin-left:auto;padding-left:14px;color:var(--brand)}
+@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

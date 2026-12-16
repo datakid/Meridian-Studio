@@ -7,6 +7,8 @@ window.M = window.M || {};
   const sv = d => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   R.I = {
     mark: '<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--brand-soft)"/><circle cx="16" cy="16" r="10" fill="none" stroke="var(--brand)" stroke-opacity=".32" stroke-width="1.4"/><path d="M16 5.5 19.2 16h-6.4z" fill="var(--brand)"/><path d="M16 26.5 19.2 16h-6.4z" fill="var(--brand-mid)"/><circle cx="16" cy="16" r="1.8" fill="var(--brand-soft)"/></svg>',
+    wave: sv('<path d="M1.3 8.7Q4.7 -2.7 8 8T14.7 7.3"/>'),
+    rank: sv('<path d="M2.7 13.3V7.3H5.3V13.3ZM6.7 13.3V2.7H9.3V13.3ZM10.7 13.3V5.3H13.3V13.3Z"/>'),
     undo: sv('<path d="M5 3 2 6l3 3"/><path d="M2 6h7.5a4 4 0 0 1 0 8H6"/>'),
     redo: sv('<path d="M11 3l3 3-3 3"/><path d="M14 6H6.5a4 4 0 0 0 0 8H10"/>'),
     x: sv('<path d="M4 4l8 8M12 4l-8 8"/>'),
@@ -35,11 +37,12 @@ window.M = window.M || {};
     const a = document.activeElement;
     const key = a && root.contains(a) ? a.getAttribute('data-fk') : null;
     const sel = key && a.selectionStart != null ? [a.selectionStart, a.selectionEnd] : null;
-    const scrollers = [...root.querySelectorAll('[data-keep-scroll]')].map(el => [el.getAttribute('data-keep-scroll'), el.scrollTop, el.scrollLeft]);
-    const st = root.scrollTop;
+    const fresh = !root.firstChild;
+    const scrollers = fresh ? [] : [...root.querySelectorAll('[data-keep-scroll]')].map(el => [el.getAttribute('data-keep-scroll'), el.scrollTop, el.scrollLeft]);
+    const st = fresh ? 0 : root.scrollTop;
     fn();
-    root.scrollTop = st;
-    scrollers.forEach(([k, t, l]) => { const el = root.querySelector(`[data-keep-scroll="${k}"]`); if (el) { el.scrollTop = t; el.scrollLeft = l; } });
+    if (st) root.scrollTop = st;
+    scrollers.forEach(([k, t, l]) => { if (!t && !l) return; const el = root.querySelector(`[data-keep-scroll="${k}"]`); if (el) { el.scrollTop = t; el.scrollLeft = l; } });
     if (key) {
       const el = root.querySelector(`[data-fk="${CSS.escape(key)}"]`);
       if (el) { el.focus({ preventScroll: true }); if (sel && el.setSelectionRange) try { el.setSelectionRange(sel[0], sel[1]); } catch (e) { void e; } }
@@ -50,7 +53,8 @@ window.M = window.M || {};
   R.top = () => {
     const el = document.getElementById('topbar'); if (!el) return;
     const m = S.model;
-    const html = `<a class="brand" href="./" title="Return to Equations" aria-label="Meridian Studio · Equations">${R.I.mark}<span class="brand-name">Equations</span></a>
+    const html = `<a class="brand" href="./" title="Return to Equations" aria-label="Meridian Studio · Equations">${R.I.mark}<span class="brand-name">Meridian</span></a>
+      <nav class="seg nav-seg" aria-label="Section"><a href="./">${R.I.wave}<span class="hide-sm">Equations</span></a><a href="ranking.html" aria-current="page">${R.I.rank}<span class="hide-sm">Rankings</span></a></nav>
       <div class="title-wrap">
         <input class="title-in" data-in="name" data-fk="name" value="${esc(m.name)}" aria-label="Ranking name" spellcheck="false">
         <input class="question-in" data-in="question" data-fk="question" value="${esc(m.question)}" placeholder="What are you deciding?" aria-label="The question" spellcheck="false">

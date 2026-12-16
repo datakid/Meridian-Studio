@@ -4,7 +4,7 @@ const paths={wave:'M2 13Q7 -4 12 12T22 11',rank:'M4 20V11H8V20ZM10 20V4H14V20ZM1
 const icon=k=>k==='fx'?'<em>ƒx</em>':`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)))
 const colors=['#309e91','#e8885e','#8057d4','#5284d0','#c55187','#919936'],tone=i=>colors[i%6],num=v=>!Number.isFinite(v)?'—':Math.abs(v)>99999||v&&Math.abs(v)<.001?v.toExponential(2):String(+v.toFixed(3)),fmt=v=>Number.isFinite(v)?v.toFixed(2):'—'
-let m=clone(examples[0]),engine,drag,answer,notice,shared=false
+let m=clone(examples[0]),engine,drag,answer,notice,shared=false,drawn=[0,0]
 function toast(text){clearTimeout(notice);$('#status').textContent=text;notice=setTimeout(()=>$('#status').textContent='',2600)}
 const testMode=location.search==='?check'&&window.parent!==window
 try{const link=location.hash.startsWith('#w=');const data=link?M.util.b64d(location.hash.slice(3)):!testMode&&localStorage.getItem(key);if(data){const model=JSON.parse(data);compile(model);m=model;shared=link}}catch{toast('Could not load worksheet')}
@@ -27,7 +27,7 @@ function update(){
 }
 function draw(){
  const {axis:a}=m,lines=m.lines.map((l,i)=>({...l,i})).filter(l=>!l.hidden),w=chart.clientWidth,h=chart.clientHeight,L=43,R=w-20,T=22,B=h-35
- chart.onpointermove=chart.onpointerleave=chart.onclick=null
+ drawn=[w,h];chart.onpointermove=chart.onpointerleave=chart.onclick=null
  if(!w)return
  if(!lines.length){chart.textContent=m.lines.length?'Select a curve below':'Add an equation to plot';return}
  const N=400,at=i=>a.min+(a.max-a.min)*(i/N),data=Array.from({length:N+1},(_,i)=>engine.run({[a.id]:at(i)}).values),ys=data.flatMap(v=>lines.map(l=>v[l.id])).filter(Number.isFinite)
@@ -44,10 +44,10 @@ function draw(){
  const coord=e=>a.min+(a.max-a.min)*Math.min(1,Math.max(0,(e.clientX-chart.getBoundingClientRect().left-L)/(R-L)))
  mark(a.value);chart.onpointermove=e=>mark(coord(e));chart.onpointerleave=()=>mark(a.value);chart.onclick=e=>{const n=clone(m);n.axis.value=coord(e);commit(n)}
 }
-new ResizeObserver(draw).observe(chart)
+new ResizeObserver(()=>{if(chart.clientWidth!==drawn[0]||chart.clientHeight!==drawn[1])draw()}).observe(chart)
 $('#parameters').oninput=e=>{const el=e.target,i=el.dataset.slider;if(i==null)return;drag??=clone(m);const p=m.inputs[i];p.value=Math.max(p.min,Math.min(p.max,+Number(el.value).toPrecision(4)));$(`[data-value="${i}"]`).value=num(m.inputs[i].value);update()}
 $('#parameters').onchange=e=>{const el=e.target;if(drag){const old=drag;drag=null;commit(m,old);return}const i=el.dataset.value;if(i==null)return;const n=clone(m),p=n.inputs[i];if(el.value===''){render();return}p.value=+el.value;p.min=Math.min(p.min,p.value);p.max=Math.max(p.max,p.value);commit(n)}
-$('#solve').onsubmit=e=>{e.preventDefault();const {out,mode,target,key}=Object.fromEntries(new FormData(e.target));try{answer={...engine.solve(out,key,+(target||0),mode),key};$('#answer').innerHTML=`${key} ≈ ${+answer.x.toPrecision(8)} · ${out} ≈ ${num(answer.y)} <button data-do="apply">Apply</button>`}catch(err){$('#answer').textContent=err.message}}
+$('#solve').onsubmit=e=>{e.preventDefault();const {out,mode,target,key}=Object.fromEntries(new FormData(e.target)),eng=engine;requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{answer={...eng.solve(out,key,+(target||0),mode),key};$('#answer').innerHTML=`${key} ≈ ${+answer.x.toPrecision(8)} · ${out} ≈ ${num(answer.y)} <button data-do="apply">Apply</button>`}catch(err){$('#answer').textContent=err.message}})))}
 function open(title,body,submit,remove){
  $('#modal').innerHTML=`<h2>${title}<button data-do="close" aria-label="Close">${icon('close')}</button></h2><form id="edit">${body}<div id="error" role="alert"></div>${submit?`<footer>${remove?'<button type="button" id="remove">Delete</button>':''}<button class="primary">Save</button></footer>`:''}</form>`
  function act(fn){try{fn(Object.fromEntries(new FormData($('#edit'))));dialog.close()}catch(err){$('#error').textContent=err.message}}
