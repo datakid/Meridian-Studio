@@ -27,19 +27,20 @@
       visiting.add(id);nodes.get(id).refs.forEach(visit);visiting.delete(id);done.add(id);order.push(id)
     }
     lines.forEach(l=>visit(l.id))
+    const params=[axis,...inputs],stepsInOrder=order.map(id=>({id,ast:nodes.get(id).ast}))
     function run(overrides={}){
       const values=Object.assign(Object.create(null),{pi:Math.PI}),errors=Object.create(null)
-      for(const p of [axis,...inputs])values[p.id]=Object.hasOwn(overrides,p.id)?overrides[p.id]:p.value
-      for(const id of order){
+      for(const p of params)values[p.id]=Object.hasOwn(overrides,p.id)?overrides[p.id]:p.value
+      for(const {id,ast} of stepsInOrder){
         try{
-          const v=F.evaluate(nodes.get(id).ast,values)
+          const v=F.evaluate(ast,values)
           check(finite(v),'Expected a finite number');values[id]=v
         }catch(e){errors[id]=e.message}
       }
       return {values,errors}
     }
     function solve(out,key,target,mode='target'){
-      const p=[axis,...inputs].find(i=>i.id===key)
+      const p=params.find(i=>i.id===key)
       check(p&&nodes.has(out)&&finite(target),'Select an equation, a variable and a number')
       let best=null,prev=null,before=null,steps=0
       const sample=x=>{

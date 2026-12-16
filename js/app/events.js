@@ -267,7 +267,7 @@ window.M = window.M || {};
     'exp-tab': v => { S.ui.exportTab = v; R.modal(); },
     'copy-exp': () => copy(R.exportText().text, 'Copied'),
     'dl-exp': () => { if (S.ui.exportTab === 'xlsx') { download(slug(S.model.name) + '.xlsx', M.xlsx.build(S.model, S.res), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); return; } const x = R.exportText(); download(slug(S.model.name) + (S.ui.exportTab === 'eq' || S.ui.exportTab === 'tex' ? '-equations' : '') + '.' + x.ext, x.text, x.ext === 'json' ? 'application/json' : 'text/plain'); },
-    'share-link': () => { const x = Object.assign({}, S.model); delete x.pinned; copy(location.origin + location.pathname + '#m=' + U.b64e(JSON.stringify(x)), 'Link copied. Anyone with it sees this ranking'); },
+    'share-link': () => { const x = Object.assign({}, S.model); delete x.pinned; copy(new URL('./',location.href).href + '#m=' + U.b64e(JSON.stringify(x)), 'Link copied. Anyone with it sees this ranking'); },
     import: () => document.getElementById('import-file').click()
   };
 

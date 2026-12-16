@@ -8,7 +8,9 @@
   const S = M.state, H = () => M.h, ST = () => M.store;
   await wait(300);
   try {
-    ok('fresh visit shows the example picker', S.ui.modal === 'start' && document.querySelectorAll('.ex-card').length === 11);
+    ok('fresh visit opens the model directly', !S.ui.modal && S.model.name === 'Pick a laptop');
+    click('[data-act="open-start"]');
+    ok('examples available on demand', S.ui.modal === 'start' && document.querySelectorAll('.ex-card').length === 11);
     click('[data-act="load-ex"][data-id="laptop"]');
     await wait(100);
     ok('laptop loaded', S.model.name === 'Pick a laptop');
@@ -360,6 +362,7 @@
     ok('text answers are drawn as labelled bars', !!bars && bars.querySelectorAll('.ch-bar').length >= 2 && bars.querySelectorAll('.ch-val').length === bars.querySelectorAll('.ch-bar').length);
   } catch (e) { ok('script error', false, e.message + ' ' + e.stack); }
   const fail = res.filter(r => !r[1]);
+  document.body.dataset.complete = 'true';
   console.log(`UI ${res.length - fail.length}/${res.length}`);
   fail.forEach(f => console.log('FAIL ' + f[0] + ' :: ' + f[2]));
 })();

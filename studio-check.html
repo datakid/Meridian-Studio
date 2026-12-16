@@ -15,6 +15,15 @@ document.querySelector('iframe').onload=async function(){
   check('menu picks',$('#solve [name=mode]').value==='min'&&$('#solve [name=target]').disabled&&!$('.dd-menu'))
   action('line');await until(()=>$('#edit .dd-btn'));if($('#edit .dd-btn'))click('#edit .dd-btn');await until(()=>$('.dd-menu'));check('menu in dialog',$('dialog .dd-menu'));if($('.dd-menu'))click('.dd-opt:nth-child(2)')
   check('function inserted',/\(/.test($('#edit textarea').value)&&!$('.dd-menu'));action('close')
+  click('.switch a:last-child');await wait(100)
+  for(let i=0;i<200&&!doc.documentElement.classList.contains('ready');i++)await wait(100)
+  const api=$('#rankPanel').contentWindow.M
+  check('ranking ready without welcome',api?.state?.model&&!api.state.ui.modal)
+  click('.switch a:first-child');check('retains equation', $('output').textContent==='15.00')
+  action('rank');click('#edit .primary');await wait(200)
+  check('sample transfer',api?.state?.model?.rows.length===11&&api.state.model.rows[10].v.result0===60)
+  click('.switch a:first-child');click('.switch a:last-child');check('ranking retained',api?.state?.model?.rows.length===11)
+  api?.store?.undo();check('undo transfer',api?.state?.model?.name==='Pick a laptop')
   log(`WORKSHEET ${total-failed}/${total}`)
  })()
 }

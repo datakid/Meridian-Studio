@@ -9,28 +9,34 @@ function toast(text){clearTimeout(notice);$('#status').textContent=text;notice=s
 const testMode=location.search==='?check'&&window.parent!==window
 try{const link=location.hash.startsWith('#w=');const data=link?M.util.b64d(location.hash.slice(3)):!testMode&&localStorage.getItem(key);if(data){const model=JSON.parse(data);compile(model);m=model;shared=link}}catch{toast('Could not load worksheet')}
 function save(){if(testMode)return;try{localStorage.setItem(key,JSON.stringify(m));if(shared){history.replaceState(null,'',location.pathname);shared=false}}catch{toast('Changes not saved')}}
-function commit(next,prior=m){compile(next);past.push(clone(prior));if(past.length>80)past.shift();future.length=0;m=next;save();render()}
+function commit(next,prior=m){const prepared=compile(next);past.push(clone(prior));if(past.length>80)past.shift();future.length=0;m=next;save();render(prepared)}
 function historyStep(from,to){if(from.length){to.push(m);m=from.pop();save();render()}}
 const opt=(v,t,s)=>`<option value="${esc(v)}" ${v===s?'selected':''}>${esc(t)}</option>`
-function render(){
- engine=compile(m);$('#title').innerHTML=esc(m.title)+icon('edit');$('#undo').disabled=!past.length;$('#redo').disabled=!future.length
+let redraw=0,hover=0,cache,worker,revision=0
+function invalidate(){revision++;worker?.terminate();worker=null;$('#answer').replaceChildren()}
+function render(prepared){
+ cancelAnimationFrame(redraw);redraw=0
+ engine=prepared||compile(m);$('#title').innerHTML=esc(m.title)+icon('edit');$('#undo').disabled=!past.length;$('#redo').disabled=!future.length
  $('#parameters').innerHTML=m.inputs.map(({id,label,min,max,value},i)=>`<div class="row" style="--tone:${['#8563d5','#32a99b','#ef9368'][i%3]}"><button data-do="input" data-i="${i}" title="Edit ${esc(label)}"><b>${id}</b>${esc(label)}</button><input type="range" aria-label="${esc(label)}" min="${min}" max="${max}" value="${value}" data-slider="${i}" step="any"><input aria-label="${id} value" type="number" step="any" data-value="${i}" value="${num(value)}"></div>`).join('')||'<button data-do="input">+ Add a variable</button>'
  $('#expressions').innerHTML=m.lines.map((l,i)=>`<button class="expression" data-i="${i}" data-do="line" style="--tone:${tone(i)}"><b>${l.id}</b><span>${esc(l.label)}<small>${l.id} = ${esc(l.expr).replace(/\s*\*\s*/g,' · ').replace(/\bpi\b/g,'π').replace(/\^2\b/g,'²')}</small></span><output></output>${icon('dots')}</button>`).join('')||'<button data-do="line">+ Write an equation</button>'
  $('#legend').innerHTML=m.lines.map((l,i)=>`<button data-do="toggle" data-i="${i}" aria-pressed="${!l.hidden}" style="--tone:${tone(i)}"><s></s>${esc(l.label)}</button>`).join('')
  const form=$('#solve'),prev=Object.fromEntries(new FormData(form)),vars=[m.axis,...m.inputs]
  form.innerHTML=m.lines.length?`<label>Equation<select name="out">${m.lines.map(l=>opt(l.id,l.label,prev.out||m.lines.at(-1).id)).join('')}</select></label><label>Goal<select name="mode">${[['target','Equals'],['min','Minimum'],['max','Maximum']].map(([id,t])=>opt(id,t,prev.mode)).join('')}</select></label><label>Value<input name="target" type="number" step="any" required value="${esc(prev.target??0)}"></label><label>Find<select name="key">${vars.map(v=>opt(v.id,v.id,prev.key)).join('')}</select></label><button class="primary">Solve ${icon('arrow')}</button>`:'Add an equation to solve.'
- form.oninput=()=>{if(form.elements.target)form.elements.target.disabled=form.elements.mode.value!=='target';$('#answer').replaceChildren()};form.oninput();update()
+ form.oninput=()=>{if(form.elements.target)form.elements.target.disabled=form.elements.mode.value!=='target';invalidate()};form.oninput();update()
 }
 function update(){
  document.querySelectorAll('[data-slider]').forEach((el,i)=>{const {min,max,value}=m.inputs[i];el.style.setProperty('--pct',100*(value-min)/(max-min)+'%')})
- const {values,errors}=engine.run();document.querySelectorAll('.expression output').forEach((o,i)=>{const id=m.lines[i].id;o.textContent=fmt(values[id]);o.title=errors[id]||String(values[id])});$('#answer').replaceChildren();draw()
+ const {values,errors}=engine.run();document.querySelectorAll('.expression output').forEach((o,i)=>{const id=m.lines[i].id;o.textContent=fmt(values[id]);o.title=errors[id]||String(values[id])});invalidate();draw()
 }
 function draw(){
  const {axis:a}=m,lines=m.lines.map((l,i)=>({...l,i})).filter(l=>!l.hidden),w=chart.clientWidth,h=chart.clientHeight,L=43,R=w-20,T=22,B=h-35
- drawn=[w,h];chart.onpointermove=chart.onpointerleave=chart.onclick=null
+ cancelAnimationFrame(hover);drawn=[w,h];chart.onpointermove=chart.onpointerleave=chart.onclick=null
  if(!w)return
  if(!lines.length){chart.textContent=m.lines.length?'Select a curve below':'Add an equation to plot';return}
- const N=400,at=i=>a.min+(a.max-a.min)*(i/N),data=Array.from({length:N+1},(_,i)=>engine.run({[a.id]:at(i)}).values),ys=data.flatMap(v=>lines.map(l=>v[l.id])).filter(Number.isFinite)
+ const N=400,at=i=>a.min+(a.max-a.min)*(i/N),signature=JSON.stringify([a.id,a.min,a.max,m.inputs.map(p=>[p.id,p.value]),m.lines.map(l=>[l.id,l.expr])])
+ if(cache?.signature!==signature)cache={signature,data:Array.from({length:N+1},(_,i)=>engine.run({[a.id]:at(i)}).values)}
+ const data=cache.data,ys=[]
+ for(const v of data)for(const l of lines)if(Number.isFinite(v[l.id]))ys.push(v[l.id])
  if(!ys.length){chart.textContent='No finite values in this range';return}
  let low=Math.min(0,...ys),high=Math.max(0,...ys),span=high-low||2,pow=10**Math.floor(Math.log10(span/5)),step=([1,2,2.5,5,10].find(n=>n*pow>=span/5)||10)*pow
  low=Math.floor(low/step)*step;high=Math.ceil(high/step)*step;if(low===high){low=-1;high=1}
@@ -42,12 +48,24 @@ function draw(){
  chart.innerHTML=`<svg width="100%" height="100%"><g class="grid">${svg}</g>${curves}<g id="marker"></g></svg>`
  function mark(x){const px=X(x),vals=engine.run({[a.id]:x}).values;$('#marker').innerHTML=`<path stroke="#9186a6" stroke-dasharray="3 4" d="M${px} ${T}V${B}"/>`+lines.filter(l=>Number.isFinite(vals[l.id])).map(l=>`<circle cx="${px}" cy="${Y(vals[l.id])}" r="5" fill="${tone(l.i)}" stroke="white" stroke-width="2"/>`).join('')+`<g transform="translate(${Math.min(R-38,Math.max(L+30,px))},${B+18})"><rect x="-40" y="-12" width="80" height="24" rx="8" fill="#f1ebff"/><text fill="#6947b3" text-anchor="middle" y="4">${a.id} = ${num(x)}</text></g>`;document.querySelectorAll('.expression output').forEach((o,i)=>o.textContent=fmt(vals[m.lines[i].id]))}
  const coord=e=>a.min+(a.max-a.min)*Math.min(1,Math.max(0,(e.clientX-chart.getBoundingClientRect().left-L)/(R-L)))
- mark(a.value);chart.onpointermove=e=>mark(coord(e));chart.onpointerleave=()=>mark(a.value);chart.onclick=e=>{const n=clone(m);n.axis.value=coord(e);commit(n)}
+ mark(a.value);chart.onpointermove=e=>{cancelAnimationFrame(hover);hover=requestAnimationFrame(()=>mark(coord(e)))};chart.onpointerleave=()=>{cancelAnimationFrame(hover);mark(a.value)};chart.onclick=e=>{const n=clone(m);n.axis.value=coord(e);commit(n)}
 }
 new ResizeObserver(()=>{if(chart.clientWidth!==drawn[0]||chart.clientHeight!==drawn[1])draw()}).observe(chart)
-$('#parameters').oninput=e=>{const el=e.target,i=el.dataset.slider;if(i==null)return;drag??=clone(m);const p=m.inputs[i];p.value=Math.max(p.min,Math.min(p.max,+Number(el.value).toPrecision(4)));$(`[data-value="${i}"]`).value=num(m.inputs[i].value);update()}
+$('#parameters').oninput=e=>{const el=e.target,i=el.dataset.slider;if(i==null)return;drag??=clone(m);const p=m.inputs[i];p.value=Math.max(p.min,Math.min(p.max,+Number(el.value).toPrecision(4)));$(`[data-value="${i}"]`).value=num(m.inputs[i].value);if(!redraw)redraw=requestAnimationFrame(()=>{redraw=0;update()})}
 $('#parameters').onchange=e=>{const el=e.target;if(drag){const old=drag;drag=null;commit(m,old);return}const i=el.dataset.value;if(i==null)return;const n=clone(m),p=n.inputs[i];if(el.value===''){render();return}p.value=+el.value;p.min=Math.min(p.min,p.value);p.max=Math.max(p.max,p.value);commit(n)}
-$('#solve').onsubmit=e=>{e.preventDefault();const {out,mode,target,key}=Object.fromEntries(new FormData(e.target)),eng=engine;requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{answer={...eng.solve(out,key,+(target||0),mode),key};$('#answer').innerHTML=`${key} ≈ ${+answer.x.toPrecision(8)} · ${out} ≈ ${num(answer.y)} <button data-do="apply">Apply</button>`}catch(err){$('#answer').textContent=err.message}})))}
+$('#solve').onsubmit=e=>{
+ e.preventDefault();invalidate()
+ const {out,mode,target,key}=Object.fromEntries(new FormData(e.target)),eng=engine,ticket=revision,args=[out,key,+(target||0),mode]
+ const finish=({result,error})=>{
+  if(ticket!==revision)return
+  worker?.terminate();worker=null
+  if(error){$('#answer').textContent=error;return}
+  answer={...result,key};$('#answer').innerHTML=`${key} ≈ ${+answer.x.toPrecision(8)} · ${out} ≈ ${num(answer.y)} <button data-do="apply">Apply</button>`
+ }
+ const fallback=()=>setTimeout(()=>{if(ticket!==revision)return;try{finish({result:eng.solve(...args)})}catch(e){finish({error:e.message})}},20)
+ $('#answer').textContent='Solving…'
+ try{worker=new Worker('js/core/solve-worker.js');worker.onmessage=e=>finish(e.data);worker.onerror=e=>{e.preventDefault();fallback()};worker.postMessage({model:m,args})}catch{fallback()}
+}
 function open(title,body,submit,remove){
  $('#modal').innerHTML=`<h2>${title}<button data-do="close" aria-label="Close">${icon('close')}</button></h2><form id="edit">${body}<div id="error" role="alert"></div>${submit?`<footer>${remove?'<button type="button" id="remove">Delete</button>':''}<button class="primary">Save</button></footer>`:''}</form>`
  function act(fn){try{fn(Object.fromEntries(new FormData($('#edit'))));dialog.close()}catch(err){$('#error').textContent=err.message}}
@@ -69,6 +87,8 @@ function edit(kind,i){
  function insert(t,back=0){expr.setRangeText(t,expr.selectionStart,expr.selectionEnd,'end');expr.focus();expr.setSelectionRange(expr.selectionEnd-back,expr.selectionEnd-back);form.oninput()}
  $('.tokens').onclick=e=>{if(e.target.dataset.token){const t=e.target.dataset.token;insert((/[\w)π]$/.test(expr.value.slice(0,expr.selectionStart))&&/^[a-zπ(]/i.test(t)?' × ':'')+t)}};$('#functions').onchange=e=>{if(e.target.value){const k=e.target.value,tail=', '.repeat(M.formula.FN[k].n[0]-1)+')';insert(k+'('+tail,tail.length)}e.target.value=''};if(old)form.oninput()
 }
+M.studio.shared=()=>shared
+M.studio.newRanking=fn=>{open('New ranking','Start with an empty ranking? You can undo this change.',fn);$('#edit .primary').textContent='Start blank'}
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-do]');if(!el)return
  const {do:action,i}=el.dataset,n=clone(m)
@@ -80,6 +100,9 @@ document.addEventListener('click',e=>{
  case 'new':case 'title':open(action==='new'?'New worksheet':'Rename worksheet',field('title','Title',action==='new'?'Untitled':m.title),d=>commit(action==='new'?{title:d.title.trim()||'Untitled',axis:{id:'x',label:'x',min:0,max:10,value:5},inputs:[],lines:[]}:{...n,title:d.title.trim()||m.title}));$('#edit input').select();break
  case 'input':case 'axis':case 'line':edit(action,i);break
  case 'toggle':n.lines[i].hidden=!n.lines[i].hidden;commit(n);break
+ case 'rank':{
+ const lines=n.lines.filter(l=>!l.hidden);if(!lines.length){toast('Show an equation to rank its values');break}
+ open('Rank points',`<div>Compare evenly spaced points from ${n.axis.min} to ${n.axis.max}. Each visible equation becomes a column, with the first eight scored equally. This replaces your current ranking. You can undo it in Rankings.</div><label>Number of points<input type="number" name="count" min="2" max="100" value="11" required></label>`,d=>M.studio.rank(n,+d.count));$('#edit .primary').textContent='Create ranking';break}
  case 'expand':$('#plot').classList.toggle('expanded');break
  case 'apply':[n.axis,...n.inputs].find(p=>p.id===answer.key).value=answer.x;commit(n);break
  case 'share':open('Share worksheet',`<label>Snapshot link<input readonly value="${esc(location.href.split('#')[0]+'#w='+M.util.b64e(JSON.stringify(m)))}"></label><button type="button" class="primary" data-do="copy">Copy link</button>`);break
@@ -88,6 +111,6 @@ document.addEventListener('click',e=>{
  case 'help':open('Solver','Choose an equation and a goal. Find varies one input or the horizontal axis within its range. Other values stay fixed. The numerical search returns one match or the best extreme it finds. Narrow the range for finer detail. Apply updates the worksheet.');break
  }
 })
-document.addEventListener('keydown',e=>{if(dialog.open||e.target.matches('input,textarea'))return;if(e.key==='Escape')$('#plot').classList.remove('expanded');if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?historyStep(future,past):historyStep(past,future)}})
+document.addEventListener('keydown',e=>{if(document.documentElement.classList.contains('ranking')||dialog.open||e.target.matches('input,textarea'))return;if(e.key==='Escape')$('#plot').classList.remove('expanded');if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?historyStep(future,past):historyStep(past,future)}})
 render()
 })()

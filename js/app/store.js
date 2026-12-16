@@ -3,6 +3,7 @@ window.M = window.M || {};
   'use strict';
   const U = M.util, E = M.engine, MD = M.model;
   const KEY = 'meridian.studio.v4';
+  const checking = location.search === '?check' && window.parent !== window;
   const LIMIT = { rows: 500, columns: 80, knobs: 80, rules: 16, criteria: 8, scenarios: 24 };
 
   const S = M.state = {
@@ -93,6 +94,7 @@ window.M = window.M || {};
   }
 
   function save() {
+    if (checking) return;
     clearTimeout(saveT);
     saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify({ model: S.model, guide: S.ui.guide, tab: S.ui.tab })); } catch (e) { void e; } }, 300);
   }
@@ -107,15 +109,14 @@ window.M = window.M || {};
       if (/view=ranking/.test(location.hash)) S.ui.pane = 'results';
       history.replaceState(null, '', location.pathname);
     }
-    if (!model) { try { const raw = JSON.parse(localStorage.getItem(KEY) || 'null'); if (raw && raw.model) { model = raw.model; guide = raw.guide; tab = raw.tab; } } catch (e) { void e; } }
-    if (!model) { S.ui.fresh = true; model = M.examples.get('laptop'); }
+    if (!model && !checking) { try { const raw = JSON.parse(localStorage.getItem(KEY) || 'null'); if (raw && raw.model) { model = raw.model; guide = raw.guide; tab = raw.tab; } } catch (e) { void e; } }
+    if (!model) { S.ui.fresh = false; model = M.examples.get('laptop'); }
     S.model = MD.normalize(model);
     S.ui.tab = tab || 'matters';
     S.ui.guide = S.ui.fresh ? null : (guide ?? null);
     recompute();
     R.setup(); R.results(); R.top(); R.pane();
-    if (S.ui.fresh) { S.ui.modal = 'start'; R.modal(); }
-    else if (S.ui.guide != null && M.guide) M.guide.go(S.ui.guide, true);
+    if (S.ui.guide != null && M.guide) M.guide.go(S.ui.guide, true);
   }
 
   let toastT = null;

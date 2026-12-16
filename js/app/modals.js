@@ -34,7 +34,7 @@ window.M = window.M || {};
     };
     const cards = `<p class="ex-sec">Everyday decisions</p><div class="ex-grid">${M.examples.filter(e => !OPS.includes(e.id)).map(card).join('')}</div>
       <p class="ex-sec">Planning with formulas</p><div class="ex-grid">${OPS.map(id => M.examples.find(e => e.id === id)).filter(Boolean).map(card).join('')}</div>`;
-    return `<header class="modal-head"><div><h2 id="modal-title" class="serif">Rank anything, and know why</h2><p class="muted">Start from an example with a short guided tour, or bring your own table. Every example is fully editable.</p></div>
+    return `<header class="modal-head"><div><h2 id="modal-title" class="serif">Ranking examples</h2><p class="muted">Start from an example with a short guided tour, or bring your own table. Every example is fully editable.</p></div>
       ${S.ui.fresh ? '' : `<button class="icon-btn" data-act="close-modal" aria-label="Close">${R.I.x}</button>`}</header>
       <div class="how3"><div><span class="n">1</span><b>Options</b><p>The things you compare: laptops, flats, job offers, plans.</p></div><div><span class="n">2</span><b>What matters</b><p>Price, size, time. Say how much each matters and which way is better.</p></div><div><span class="n">3</span><b>A ranking you can explain</b><p>Every score breaks down into the points behind it.</p></div></div>
       ${cards}

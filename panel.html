@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Meridian Studio · rank anything, and know why</title>
+  <meta name="description" content="Build your own ranking: pick what matters, set how much, add must-haves and formulas. Every score explains itself.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#faf8fc">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/rank.css">
+</head>
+<body data-pane="build">
+  <a class="skip" href="#results">Skip to the ranking</a>
+  <header class="topbar" id="topbar"></header>
+  <nav class="pane-switch" aria-label="View">
+    <button data-act="pane" data-v="build" aria-pressed="true">Build</button>
+    <button data-act="pane" data-v="results" aria-pressed="false">Ranking</button>
+  </nav>
+  <main class="layout" id="main">
+    <section class="setup" id="setup" aria-label="Build the ranking"></section>
+    <aside class="results" id="results" aria-label="Ranking"></aside>
+  </main>
+  <aside class="coach" id="coach" aria-live="polite" hidden></aside>
+  <div id="modal-root"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="import-file" accept=".json,.csv,.tsv,.txt,application/json,text/csv" hidden>
+  <script defer src="js/core/util.js"></script>
+  <script defer src="js/core/formula.js"></script>
+  <script defer src="js/core/model.js"></script>
+  <script defer src="js/core/engine.js"></script>
+  <script defer src="js/core/uncertainty.js"></script>
+  <script defer src="js/core/insights.js"></script>
+  <script defer src="js/core/export.js"></script>
+  <script defer src="js/core/xlsx.js"></script>
+  <script defer src="js/core/plan.js"></script>
+  <script defer src="js/core/equations.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" async></script>
+  <script defer src="js/examples.js"></script>
+  <script defer src="js/examples-ops.js"></script>
+  <script defer src="js/app/store.js"></script>
+  <script defer src="js/app/render.js"></script>
+  <script defer src="js/app/setup.js"></script>
+  <script defer src="js/app/results.js"></script>
+  <script defer src="js/app/modals.js"></script>
+  <script defer src="js/app/guide.js"></script>
+  <script defer src="js/app/events.js"></script>
+  <script defer src="js/app/runner.js"></script>
+  <script defer src="js/app/tools.js"></script>
+  <script defer src="js/app/equations.js"></script>
+  <script defer src="js/app/dropdown.js"></script>
+  <script defer src="js/app/main.js"></script>
+</body>
+</html>

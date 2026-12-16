@@ -4,29 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meridian Studio · Equations</title>
-<script>if(/^#(m|ex)=/.test(location.hash))location.replace('ranking.html'+location.hash)</script>
+<script>if(/^#(rankings$|m=|ex=)/.test(location.hash))document.documentElement.className='ranking'</script>
 <link rel="icon" href="favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,450;1,9..144,450&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=fallback">
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/studio.css">
-<script defer blocking="render" src="js/core/util.js"></script>
-<script defer blocking="render" src="js/core/formula.js"></script>
-<script defer blocking="render" src="js/core/studio.js"></script>
-<script defer blocking="render" src="js/studio-examples.js"></script>
-<script defer blocking="render" src="js/studio.js"></script>
-<script defer blocking="render" src="js/app/dropdown.js"></script>
-<script type="speculationrules">{"prerender":[{"urls":["ranking.html"],"eagerness":"moderate"}],"prefetch":[{"urls":["ranking.html"],"eagerness":"immediate"}]}</script>
-<script>addEventListener("load",()=>{const go=()=>{const s=document.createElement("script");s.type="speculationrules";s.textContent='{"prerender":[{"urls":["ranking.html"],"eagerness":"immediate"}]}';document.head.append(s)};window.requestIdleCallback?requestIdleCallback(go,{timeout:4000}):setTimeout(go,1500)})</script>
+<link rel="stylesheet" href="css/workspace.css">
+<script defer src="js/core/util.js"></script>
+<script defer src="js/core/formula.js"></script>
+<script defer src="js/core/studio.js"></script>
+<script defer src="js/studio-examples.js"></script>
+<script defer src="js/studio.js"></script>
+<script defer src="js/app/dropdown.js"></script>
+<script defer src="js/workspace.js"></script>
 </head>
 <body>
-<header><nav><a href="./" class="logo"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" fill="#eee9ff" stroke="#a699dd"/><g transform="rotate(26 17 17)"><ellipse cx="17" cy="17" rx="8" ry="15" fill="none" stroke="#9b88db"/><path fill="#7152bc" d="M17 0L21 17H13Z"/><path fill="#ac94eb" d="M17 34L13 17H21Z"/><circle cx="17" cy="17" r="2" fill="white"/></g></svg>Meridian <em>Studio</em></a><div class="switch"><a aria-current="page" href="./" data-icon="wave">Equations</a><a href="ranking.html" data-icon="rank">Rankings</a></div><div class="tools"><button data-do="examples" data-icon="book">Examples</button><button class="primary" data-do="new" data-icon="plus">New</button></div></nav></header>
+<header><nav><a href="./" class="logo"><img src="favicon.svg" alt="" width="38" height="38">Meridian <em>Studio</em></a><div class="switch"><a aria-current="page" href="./" data-icon="wave">Equations</a><a href="#rankings" data-icon="rank">Rankings</a></div><div class="tools"><button data-do="examples" data-icon="book">Examples</button><button class="primary" data-do="new" data-icon="plus">New</button></div></nav></header>
+<iframe id="rankPanel" title="Rankings"></iframe><div id="waiting" role="status">Opening ranking…</div>
 <main>
-<div class="headline"><button id="title" data-do="title"></button><div class="tools"><button id="undo" data-do="undo" data-icon="undo" title="Undo"></button><button id="redo" data-do="redo" data-icon="redo" title="Redo"></button><i></i><button data-do="share" class="border" data-icon="share">Share</button></div></div>
+<div class="headline"><button id="title" data-do="title">Wave interference</button><div class="tools"><button id="undo" data-do="undo" data-icon="undo" title="Undo"></button><button id="redo" data-do="redo" data-icon="redo" title="Redo"></button><i></i><button aria-label="Share worksheet" data-do="share" class="border" data-icon="share">Share</button></div></div>
 <div class="layout">
 <section id="inputs"><h2 data-icon="sliders">Inputs<button data-do="input" data-icon="plus">Add</button></h2><div id="parameters"></div></section>
 <section id="lines"><h2 data-icon="fx">Equations<button data-do="line" data-icon="plus">Add</button></h2><div id="expressions"></div></section>
-<section id="plot"><h2 data-icon="plot">Live plot<span class="live"></span><button data-do="axis" data-icon="settings" title="Plot range"></button><button data-do="expand" data-icon="expand" title="Expand plot"></button></h2><div id="chart"></div><div id="legend"></div></section>
+<section id="plot"><h2 data-icon="plot">Live plot<span class="live"></span><button data-do="rank" title="Rank points" data-icon="rank"><span>Rank points</span></button><button data-do="axis" data-icon="settings" title="Plot range"></button><button data-do="expand" data-icon="expand" title="Expand plot"></button></h2><div id="chart"></div><div id="legend"></div></section>
 <section id="solver"><h2 data-icon="target">Solver<button title="Solver help" data-do="help" data-icon="info"></button></h2><form id="solve"></form><div id="answer" role="status"></div></section>
 </div>
 </main>

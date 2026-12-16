@@ -1,0 +1,14 @@
+:root{--bg:#f8f7fc;--top-h:112px;--brand:#724ad1;--ink:#29243c;--line:#e7e3ef}
+.topbar,.layout{width:min(1190px,91%);margin:auto}
+.topbar{padding:0;border:none;background:var(--bg);backdrop-filter:none}
+.topbar .brand,.topbar .nav-seg,.top-actions [data-act=open-start]{display:none}
+.title-wrap{padding:0;border:none}
+.title-in{font:450 clamp(28px,3vw,40px)/1.2 Fraunces,Georgia,serif;letter-spacing:-1.4px;max-width:none}
+.top-actions .btn{height:40px;border-radius:12px}
+.setup,.results{background:white;border:1px solid var(--line);border-radius:23px;padding:22px 24px 58px;box-shadow:0 4px 14px #42267c05}
+.layout{gap:22px;align-items:start;padding-bottom:24px;grid-template-columns:minmax(0,1.32fr) minmax(384px,1fr)}
+.results{height:calc(100dvh - var(--top-h) - 24px)}
+@media(max-width:1100px){.layout,.topbar{width:95%}.layout{gap:14px}.results,.setup{padding:16px}}
+@media(max-width:900px){:root{--top-h:86px}.topbar,.layout{width:93%}.title-in{font-size:24px}.top-actions{gap:0}.top-actions .hide-sm,.sep{display:none}.layout{padding-top:12px}.results{height:auto}.top-actions .btn{padding:0 8px}}
+@media(max-width:540px){.top-actions .icon-btn{width:28px}.top-actions .btn{padding:0 5px}.top-actions .btn.ghost{height:32px}.question-in{font-size:11px}.setup,.results{padding:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -1,0 +1,36 @@
+:root{--accent:#7149ce;--edge:#e6e2ef;--ink:#29243c;--bar:79px;--wash:#f0ebff}
+header{background:#fff}
+.logo,.logo em{font-size:24px;letter-spacing:-1px}
+.logo img{margin-right:3px}
+.switch{background:#f3f1f9;border:1px solid #eeebf5;border-radius:17px}
+.switch a{font-size:14px;padding:10px 20px}
+.switch [aria-current]{box-shadow:0 2px 6px #44346615,0 0 0 1px #3d23650a}
+button,a{transition:background-color .16s,color .16s,box-shadow .16s,transform .16s}
+button:active:not(:disabled){transform:scale(.975)}
+:focus-visible{outline:3px solid #baa3f8;outline-offset:2px}
+.primary{border-radius:13px;box-shadow:0 3px 7px #56309c20}
+.headline{margin:32px 0 26px;min-height:50px}
+#title{line-height:1.22}
+section,dialog{box-shadow:0 3px 10px #39236e05,0 1px 2px #39236e03}
+h2{font-weight:800}
+.row input[type=range]{border-radius:8px;height:6px}
+.row ::-webkit-slider-thumb{width:18px;height:18px}
+.row input[type=number]{font-weight:500}
+.expression output{font-size:15px}
+#plot [data-do=rank]{gap:6px;margin-right:4px;color:var(--accent);border-radius:10px;font-size:12px}
+#plot [data-do=rank] svg{width:16px}
+#plot h2{gap:9px}
+#plot.expanded.expanded{margin:auto;width:92%;height:92%;min-height:0;overflow:auto}
+#rankPanel,#waiting,.ranking main,.ranking.ready #waiting{display:none}
+.ranking{overflow:hidden}
+.ranking #waiting{display:grid;place-items:center;height:50vh;color:var(--muted)}
+.ranking.ready #rankPanel{display:block;width:100%;height:calc(100dvh - var(--bar));border:0}
+@media(min-width:1101px){.layout{grid-template-columns:minmax(0,.86fr) minmax(0,1.2fr);gap:22px 24px}#inputs{min-height:289px}#lines{min-height:345px}#plot{min-height:466px}#solver{min-height:168px}.expression{min-height:87px}#legend{min-height:47px}#solve{min-height:66px}}
+@media(min-width:1101px) and (max-height:850px){.headline{margin:22px 0 20px}.layout{gap:18px 22px;padding-bottom:20px}section{padding:18px 23px}#inputs{min-height:264px}.row{min-height:59px}#plot{min-height:426px}#lines{min-height:309px}.expression{min-height:76px;padding:13px 0}#solver{min-height:150px}}
+@media(max-width:1100px){#inputs{min-height:280px}#lines{min-height:320px}#solver{min-height:150px}}
+@media(max-width:920px){.switch a{padding:9px 12px}.logo,.logo em{font-size:20px}.logo img{width:32px;height:32px}}
+@media(max-width:780px){:root{--bar:119px}.headline{margin:19px 0 16px;min-height:36px}.logo,.logo em{font-size:18px}.logo img{margin:0;width:30px;height:30px}.switch a{padding:8px}.expression output{font-size:13px}#plot h2{gap:6px}#plot [data-do=rank]{margin-right:0}.row button{font-size:12px}.row input[type=range]{width:27%}#legend{gap:3px}#legend button{padding:6px 3px}.row input[type=number]{width:52px}.expression{gap:8px}.expression small{font-size:15px}.headline .border{padding:8px}}
+@media(max-width:420px){#plot [data-do=rank] span{display:none}nav .tools button{padding:8px 6px}.logo,.logo em{font-size:17px}.logo{gap:4px}}
+@media(max-width:355px){nav .tools button:first-child svg{display:none}.switch a{font-size:13px}.logo img{width:26px}.row input[type=range]{width:22%}}
+@media(prefers-reduced-motion:no-preference){.ready.ranking #rankPanel,.visited main,dialog[open]{animation:enter .18s ease-out}@keyframes enter{from{opacity:.35;transform:translateY(3px)}to{opacity:1;transform:none}}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

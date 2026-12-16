@@ -2,13 +2,21 @@
 
 Static workspace based on [datakid/Meridian-Studio](https://github.com/datakid/Meridian-Studio). This project imports the app and browser suites, not the repository history, archived demos or preview helpers. No public deployment has been made here.
 
+## Unified workspace
+
+`index.html` hosts both workspaces. `#rankings` opens the editable ranking directly; `ranking.html` forwards old links, including `#m=` and `#ex=`. `panel.html` is the internal Rankings document. The shared header switches modes without unloading either editor. Examples and New follow the active mode. The same transparent `favicon.svg` is used for the brand and browser tab.
+
+Rank points samples 2–100 positions over the plot range into a new ranking. Visible curves become columns; hidden dependencies still evaluate. The first eight columns receive equal importance. This is a snapshot, not a live link. Undo in Rankings restores the prior model during the session. Rankings use localStorage `meridian.studio.v4`. Data does not transfer automatically between different origins.
+
+Fonts are local under `fonts/` with OFL notices. `js/workspace.js` warms the ranking panel after startup or on intent. The plot caches samples and coalesces pointer and slider input per frame. `js/core/solve-worker.js` handles numerical searches with a main-thread fallback. Next: measure field LCP, INP and CLS on the target deployment and profile large sheets on mobile.
+
 ## Worksheets
 
 - `index.html` opens Wave interference or the last worksheet. Use New to start blank. Edit an input to set its symbol, value and bounds. Add equations in any order. Use the symbol buttons or type `2x`, `sin(π/2)` or `if(x > 3, 2x, x)`. Click the plot to pin the evaluation point. Legend entries toggle curves.
 - `js/core/studio.js` builds a dependency graph over the shared Meridian parser and evaluator. Limit: 48 inputs and equations combined, 512 characters per expression. Results are numeric; a domain error leaves a gap. Graphs sample 401 points and can miss sharp transitions.
 - Solver holds all but one variable fixed, samples the selected range, refines sign changes by bisection and local candidates by interval reduction. This is numerical, not symbolic or exhaustive. It can miss narrow extrema and returns one solution, not all roots. Apply commits the result.
 - `meridian.equations.v1` in browser localStorage holds `{title,axis,inputs,lines}`. Variables carry `{id,label,min,max,value}`; lines carry `{id,label,expr,hidden?}`. Undo history is in memory. `#w=` links contain the worksheet itself, not a secret or synchronized copy. Editing a shared worksheet saves it as the current local worksheet. Ranking storage remains separate.
-- `tests.html` runs 614 engine checks, `studio-check.html` drives 23 worksheet checks, `ui-check.html` runs 99 ranking interface checks with storage isolated. Future work: adaptive plotting, multiple root enumeration and a persistent worksheet library.
+- `tests.html` runs 614 engine checks, `studio-check.html` drives 28 worksheet and workflow checks, `ui-check.html` runs 100 ranking interface checks with storage isolated. Future work: adaptive plotting, multiple root enumeration and a persistent worksheet library.
 
 ## Rankings — v4.5.3
 
